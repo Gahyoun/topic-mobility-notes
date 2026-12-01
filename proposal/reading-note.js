@@ -19,14 +19,15 @@
   }
 
   function setupPrint(note, pdf) {
-    let closed = [];
+    let closed;
     window.addEventListener("beforeprint", () => {
+      if (closed) return;
       closed = [...note.querySelectorAll(".note-detail:not([open])")];
       for (const item of closed) item.open = true;
     });
     window.addEventListener("afterprint", () => {
-      for (const item of closed) item.open = false;
-      closed = [];
+      for (const item of closed ?? []) item.open = false;
+      closed = undefined;
     });
     document.getElementById("export-notes").addEventListener("click", async () => {
       if (pdf) downloadPdf(pdf);
@@ -60,8 +61,10 @@
 
   function setupOutline(main, manuallyUnlocked) {
     const outline = main.querySelector(".outline-panel");
+    const summary = outline.querySelector(":scope > summary");
     const locationLabel = outline.querySelector(".outline-location");
-    const links = [...outline.querySelectorAll("nav a")];
+    const navigation = outline.querySelector("nav");
+    const links = [...navigation.querySelectorAll("a")];
     const chapters = links.map((link) => document.getElementById(link.hash.slice(1)));
     const compact = matchMedia("(max-width: 56.25rem)");
     const header = document.querySelector(".top");
@@ -69,9 +72,21 @@
     let frame = 0;
     locationLabel.textContent = "개요";
 
+    function revealOutlineLink() {
+      const link = links[active];
+      if (!link) return;
+      const group = link.closest(".outline-group");
+      if (group) group.open = true;
+      if (!outline.open) return;
+      const menu = navigation.getBoundingClientRect();
+      const row = link.getBoundingClientRect();
+      if (row.top < menu.top) navigation.scrollTop -= menu.top - row.top;
+      if (row.bottom > menu.bottom) navigation.scrollTop += row.bottom - menu.bottom;
+    }
+
     function highlightChapter() {
       frame = 0;
-      const offset = header.offsetHeight + (compact.matches ? outline.querySelector("summary").offsetHeight : 0) + 24;
+      const offset = header.offsetHeight + (compact.matches ? summary.offsetHeight : 0) + 24;
       let current = -1;
       chapters.forEach((chapter, index) => {
         if (chapter.getBoundingClientRect().top <= offset) current = index;
@@ -82,6 +97,7 @@
       active = current;
       if (active >= 0) links[active].setAttribute("aria-current", "location");
       locationLabel.textContent = active >= 0 ? links[active].textContent : "개요";
+      revealOutlineLink();
     }
 
     function scheduleHighlight() {
@@ -97,11 +113,13 @@
       }
       const target = id && document.getElementById(id);
       if (target && main.contains(target)) {
-        const details = target.closest(".note-detail");
-        if (details) details.open = true;
+        for (let details = target.closest(".note-detail"); details; details = details.parentElement.closest(".note-detail")) {
+          details.open = true;
+        }
         if (focus) {
-          target.tabIndex = -1;
-          target.focus({preventScroll: true});
+          const focusTarget = target.matches("details") ? target.querySelector(":scope > summary") : target;
+          if (focusTarget === target) target.tabIndex = -1;
+          focusTarget.focus({preventScroll: true});
         }
         target.scrollIntoView();
       } else if (focus) {
@@ -120,6 +138,9 @@
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (compact.matches) outline.open = false;
       if (link.hash === location.hash) route(true);
+    });
+    outline.addEventListener("toggle", (event) => {
+      if (event.target === outline && outline.open) revealOutlineLink();
     });
     window.addEventListener("hashchange", () => route(true));
     window.addEventListener("scroll", scheduleHighlight, {passive: true});
@@ -146,5 +167,5 @@
     setupOutline(main, manuallyUnlocked);
   }
 
-  window.topicNotes.unlock("content.json?v=source-note-1", show);
+  window.topicNotes.unlock("content.json?v=hierarchy-1", show);
 })();

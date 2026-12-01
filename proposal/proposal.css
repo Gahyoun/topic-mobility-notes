@@ -19,7 +19,7 @@
   top: calc(var(--header-height) + 40px);
   margin-top: 54px;
 }
-.outline-panel summary {
+.outline-panel > summary {
   color: var(--muted);
   font-size: .85rem;
   font-weight: 700;
@@ -27,11 +27,38 @@
 }
 .outline-panel summary::-webkit-details-marker { display: none; }
 .outline-panel nav {
-  display: grid;
   max-height: calc(100dvh - var(--header-height) - 96px);
   margin-top: 12px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.outline-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 8px;
+  color: var(--ink);
+  font-size: .88rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.outline-group > summary::before {
+  content: "";
+  flex: 0 0 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.outline-group[open] > summary::before { transform: translateY(-1px) rotate(45deg); }
+.outline-group:has(a[aria-current]) > summary { color: var(--accent-strong); }
+.outline-group ul {
+  margin: 0 0 0 11px;
+  padding: 0;
   border-inline-start: 1px solid var(--rule);
+  list-style: none;
 }
 .outline-panel a {
   display: flex;
@@ -41,10 +68,11 @@
   padding: 6px 9px;
   border-inline-start: 2px solid transparent;
   color: var(--muted);
-  font-size: .94rem;
+  font-size: .89rem;
   line-height: 1.35;
   text-decoration: none;
 }
+.outline-group ul ul a { font-size: .8rem; }
 .outline-panel a:hover, .outline-panel a[aria-current] { background: var(--bg-soft); color: var(--accent-strong); }
 .outline-panel a[aria-current] { border-inline-start-color: var(--accent); font-weight: 700; }
 .outline-location { display: none; }
@@ -55,8 +83,6 @@
 .meeting-date time { font-variant-numeric: tabular-nums; }
 .note-heading { padding-bottom: 32px; }
 .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 25%); align-items: center; gap: 16px; }
-.outline-panel nav p { margin: 12px 0 3px; padding-inline: 9px; color: var(--muted); font-size: .77rem; font-weight: 700; }
-.outline-panel nav p:first-child { margin-top: 0; }
 .note-heading h1 {
   margin-bottom: 16px;
   font-size: clamp(2rem, 4vw + .2rem, 3.45rem);
@@ -122,7 +148,7 @@
 
 .note-detail { margin-top: 12px; border-block: 1px solid var(--rule); }
 .note-detail + .note-detail { margin-top: 0; border-top: 0; }
-.note-detail summary {
+.note-detail > summary {
   min-height: 46px;
   padding: 9px 7px;
   color: var(--ink);
@@ -130,10 +156,19 @@
   line-height: 1.5;
   cursor: pointer;
 }
-.note-detail summary::marker { color: var(--accent); }
-.note-detail summary:hover { background: var(--bg-soft); }
+.note-detail > summary::marker { color: var(--accent); }
+.note-detail > summary:hover { background: var(--bg-soft); }
 .detail-body { padding: 4px 8px 12px 20px; }
 .detail-body .definition-list { margin: 0; }
+.note-supplement { border: 1px solid var(--rule); border-radius: 6px; }
+.note-supplement > summary { padding-inline: 12px; }
+.note-supplement[open] > summary { border-bottom: 1px solid var(--rule); background: var(--bg-soft); }
+.note-supplement > .detail-body { padding: 10px 12px 12px 23px; }
+.note-supplement .nested-note { margin-top: 8px; padding-inline-start: 8px; border-block: 0; border-inline-start: 1px solid var(--rule); }
+.nested-note > summary { font-size: .95rem; }
+.meeting-output { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.meeting-output h4 { margin: 0 0 8px; color: var(--ink); font-size: 1.16rem; }
+.decision-steps li::marker { color: var(--accent-strong); font-weight: 700; }
 .note-sources li { overflow-wrap: anywhere; }
 
 .source-figure { margin: 15px auto 18px; }
@@ -204,14 +239,14 @@
     background: var(--bg);
   }
   .outline-panel { position: relative; }
-  .outline-panel summary {
+  .outline-panel > summary {
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: var(--outline-height);
     cursor: pointer;
   }
-  .outline-panel summary::after {
+  .outline-panel > summary::after {
     content: "";
     width: 7px;
     height: 7px;
@@ -220,7 +255,7 @@
     border-width: 0 2px 2px 0;
     transform: translateY(-2px) rotate(45deg);
   }
-  .outline-panel[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  .outline-panel[open] > summary::after { transform: translateY(2px) rotate(225deg); }
   .outline-location { display: inline; color: var(--accent); font-weight: 650; }
   .outline-panel nav {
     position: absolute;
@@ -233,9 +268,7 @@
     background: var(--bg);
     box-shadow: 0 8px 18px #16213a16;
   }
-  .outline-panel a { min-height: 44px; }
-  .outline-panel nav p { margin-top: 9px; }
-  .outline-panel nav p:first-child { margin-top: 8px; }
+  .outline-panel a, .outline-group > summary { min-height: 44px; }
   .outline-panel :is(summary, a) { -webkit-tap-highlight-color: transparent; }
 }
 
@@ -279,7 +312,8 @@
   .note-callout { margin-block: 9pt; padding: 7pt 10pt; }
   .definition-list > div { padding-block: 5pt; }
   .detail-body { padding: 3pt 4pt 6pt 11pt; }
-  .note-part > h2, .note-chapter :is(h3, summary) { break-after: avoid; }
+  .note-supplement > .detail-body { padding: 4pt 6pt 6pt 12pt; }
+  .note-part > h2, .note-chapter :is(h3, h4, summary) { break-after: avoid; }
   .note-callout, .definition-list > div, figure { break-inside: avoid; }
   .note-detail summary { min-height: 0; padding: 4pt 2pt; }
   .note-detail summary::marker { content: ""; }
