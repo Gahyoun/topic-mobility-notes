@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function setupTrajectory(figure) {
+  function setupTrajectory(figure, initial) {
     const canvas = figure.querySelector("canvas");
     const ctx = canvas.getContext("2d");
     const chooser = [...figure.querySelectorAll("[data-series]")];
@@ -11,9 +11,14 @@
     const play = figure.querySelector("#play");
     const caption = figure.querySelector("figcaption");
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const style = getComputedStyle(figure);
-    const colors = Object.fromEntries(["line", "x", "y", "joint", "peer"].map(
-      (name) => [name, style.getPropertyValue("--chart-" + name).trim()]));
+    const theme = matchMedia("(prefers-color-scheme: dark)");
+    let colors;
+    function updateColors() {
+      const style = getComputedStyle(figure);
+      colors = Object.fromEntries(["line", "x", "y", "joint", "peer", "spread", "marker"].map(
+        (name) => [name, style.getPropertyValue("--chart-" + name).trim()]));
+      render();
+    }
     const last = Number(slider.max);
     const duration = 4600;
     let spread;
@@ -49,7 +54,7 @@
       segment(time, -1);
       for (let i = Math.floor(time); i >= 0; i -= 1) segment(i, -1);
       ctx.closePath();
-      ctx.fillStyle = "#79a78d38";
+      ctx.fillStyle = colors.spread;
       ctx.fill();
     }
 
@@ -98,7 +103,7 @@
       ctx.lineWidth = 1;
       for (let index = 0; index <= last; index += 1) rule(x(index), 0, x(index), height);
       for (const value of [.2, .4, .6, .8]) rule(0, y(value), width, y(value));
-      ctx.strokeStyle = "#7e9f90";
+      ctx.strokeStyle = colors.marker;
       ctx.setLineDash([4, 5]);
       rule(x(Math.floor(last / 2)), 0, x(Math.floor(last / 2)), height);
       ctx.setLineDash([]);
@@ -153,7 +158,8 @@
       seek(Math.floor(time));
     }
 
-    select(chooser[0]);
+    updateColors();
+    select(chooser[initial]);
     setMotion();
     for (const option of chooser) option.addEventListener("click", () => select(option));
     slider.addEventListener("input", () => {
@@ -162,18 +168,24 @@
     });
     play.addEventListener("click", () => frame ? stop() : start());
     reduceMotion.addEventListener("change", setMotion);
+    theme.addEventListener("change", updateColors);
 
-    if (ctx) {
-      const resize = new ResizeObserver(([entry]) => {
-        ({width, height} = entry.contentRect);
-        const scale = devicePixelRatio || 1;
-        canvas.width = Math.round(width * scale);
-        canvas.height = Math.round(height * scale);
-        ctx.setTransform(scale, 0, 0, scale, 0, 0);
-        render();
-      });
-      resize.observe(canvas);
-    }
+    const resize = new ResizeObserver(([entry]) => {
+      ({width, height} = entry.contentRect);
+      const scale = devicePixelRatio || 1;
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      render();
+    });
+    if (ctx) resize.observe(canvas);
+
+    return () => {
+      stop();
+      resize.disconnect();
+      reduceMotion.removeEventListener("change", setMotion);
+      theme.removeEventListener("change", updateColors);
+    };
   }
 
   function setupComposition(figure) {
@@ -190,31 +202,5 @@
     }
   }
 
-  function show({html}, focus) {
-    const main = document.getElementById("main");
-    const lock = document.createElement("button");
-    lock.type = "button";
-    lock.className = "lock-button";
-    lock.textContent = "잠그기";
-    lock.addEventListener("click", window.topicNotes.lock);
-    document.querySelector(".header-row").append(lock);
-    main.classList.remove("lock-main", "frame");
-    main.innerHTML = html;
-    document.title = main.querySelector("h1").innerText.replace(/\s+/g, " ").trim() + " · 연구 제안서";
-    setupTrajectory(main.querySelector(".trajectory"));
-    setupComposition(main.querySelector(".composition"));
-
-    const target = document.getElementById(location.hash.slice(1));
-    if (target && main.contains(target)) {
-      if (focus) {
-        target.tabIndex = -1;
-        target.focus({preventScroll: true});
-      }
-      target.scrollIntoView();
-    } else if (focus) {
-      main.focus({preventScroll: true});
-    }
-  }
-
-  window.topicNotes.unlock("content.json", show);
+  window.proposalFigures = {setupTrajectory, setupComposition};
 })();

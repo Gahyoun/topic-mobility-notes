@@ -121,13 +121,18 @@
       const direction = link.querySelector("small");
       link.replaceChildren(...(direction ? [direction, label] : [label]));
     }
-    const proposalList = element("ul");
-    const proposalEntry = element("li");
-    const proposalLink = element("a", "", "연구 제안서 · 논의 후보");
-    proposalLink.href = "proposal/";
-    proposalEntry.append(proposalLink);
-    proposalList.append(proposalEntry);
-    nav.prepend(proposalList);
+    const discussionList = element("ul");
+    for (const [label, href] of [
+      ["인터랙티브 프레젠테이션", "proposal/"],
+      ["연구노트 · PDF", "proposal/#notes"],
+    ]) {
+      const item = element("li");
+      const link = element("a", "", label);
+      link.href = href;
+      item.append(link);
+      discussionList.append(item);
+    }
+    nav.append(element("h2", "", "26.12.05. 연구논의"), discussionList);
     const disclosure = element("details", "mobile-notes");
     disclosure.open = desktop.matches;
     nav.before(disclosure);
@@ -326,7 +331,7 @@
     const link = event.target.closest(".side a");
     if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (!desktop.matches) link.closest(".mobile-notes").open = false;
-    if (link.hash && link.hash === location.hash) route(true);
+    if (link.pathname === location.pathname && link.hash === location.hash) route(true);
   });
 
   window.addEventListener("message", (event) => {
