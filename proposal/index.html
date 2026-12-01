@@ -10,10 +10,9 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
   <link rel="stylesheet" href="../assets/style.css?v=nei-icon-20261124">
-  <link rel="stylesheet" href="proposal.css?v=reading-1">
+  <link rel="stylesheet" href="proposal.css?v=source-note-1">
   <script src="../assets/unlock.js?v=1" defer></script>
-  <script src="proposal.js?v=reading-1" defer></script>
-  <script src="reading-note.js?v=reading-1" defer></script>
+  <script src="reading-note.js?v=source-note-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">본문 바로가기</a>
@@ -34,5 +33,12 @@
       <noscript><p>연구논의를 열려면 브라우저에서 JavaScript를 사용 설정하세요.</p></noscript>
     </form>
   </main>
+  <dialog id="source-viewer" aria-labelledby="source-viewer-title">
+    <div class="source-viewer-bar">
+      <h2 id="source-viewer-title">Figma 원본 슬라이드</h2>
+      <form method="dialog"><button class="note-button" type="submit" autofocus>닫기</button></form>
+    </div>
+    <img width="1600" height="900" alt="">
+  </dialog>
 </body>
 </html>

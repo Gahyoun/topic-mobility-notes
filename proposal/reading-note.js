@@ -2,8 +2,8 @@
   "use strict";
 
   const oldSlideAnchors = [
-    "notes", "composition-note", "career", "question", "scope", "citations", "coordinates",
-    "patterns", "field", "spread", "career", "validation", "outcomes", "discussion",
+    "notes", "composition-note", "affiliation", "question", "scope", "citations", "coordinates",
+    "patterns", "field", "spread", "career", "validation", "outcomes", "hypothesis",
   ];
 
   function downloadPdf(pdf) {
@@ -31,10 +31,31 @@
     document.getElementById("export-notes").addEventListener("click", async () => {
       if (pdf) downloadPdf(pdf);
       else {
+        const images = [...note.querySelectorAll("img")];
+        for (const image of images) image.loading = "eager";
+        await Promise.allSettled(images.map((image) => image.decode()));
         await document.fonts.ready;
         window.print();
       }
     });
+  }
+
+  function setupViewer(note) {
+    const dialog = document.getElementById("source-viewer");
+    const title = document.getElementById("source-viewer-title");
+    const preview = dialog.querySelector("img");
+
+    note.addEventListener("click", (event) => {
+      const button = event.target.closest(".figure-zoom");
+      if (!button) return;
+      const figure = button.closest(".source-figure");
+      const original = figure.querySelector("img");
+      title.textContent = `Figma 슬라이드 ${figure.dataset.slideNumber}`;
+      preview.alt = original.alt;
+      preview.src = original.src;
+      dialog.showModal();
+    });
+    dialog.addEventListener("close", () => preview.removeAttribute("src"));
   }
 
   function setupOutline(main, manuallyUnlocked) {
@@ -120,11 +141,10 @@
     main.classList.replace("lock", "reading-main");
     main.innerHTML = html;
     const note = main.querySelector(".research-note");
-    window.proposalFigures.setupComposition(note.querySelector(".composition"));
-    window.proposalFigures.setupTrajectory(note.querySelector(".trajectory"), 0);
+    setupViewer(note);
     setupPrint(note, pdf);
     setupOutline(main, manuallyUnlocked);
   }
 
-  window.topicNotes.unlock("content.json?v=reading-1", show);
+  window.topicNotes.unlock("content.json?v=source-note-1", show);
 })();

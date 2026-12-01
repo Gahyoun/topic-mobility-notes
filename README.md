@@ -19,9 +19,9 @@ scope. They do not provide the work-level citation records needed to validate B,
 the direct A → B edges or the research subpages' analytical sample sizes.
 
 The [2026-12-05 discussion](https://gahyoun.github.io/topic-mobility-notes/proposal/)
-is a scrollable research note based on the Figma slides and speaker notes. It is
-available from the unlocked notes navigation. The HTML and A4 PDF are bundled in
-a separate encrypted envelope.
+follows the Figma slide order with the original figures and rewritten speaker
+notes. It is available from the unlocked notes navigation. The HTML, embedded
+figures, and A4 PDF are bundled in a separate encrypted envelope.
 
 With `cryptography` installed, extract the editable source using
 `python proposal/seal.py --extract /path/outside/repo/discussion.json`.
