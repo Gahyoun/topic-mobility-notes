@@ -1,10 +1,5 @@
-// Unlock shell: PBKDF2-SHA256 -> AES-256-GCM, decrypt in memory, hash routing (#/slug).
-// The derived key (not the password) is kept in sessionStorage for this tab only.
 (() => {
   "use strict";
-  const KEY = "topic-notes-key";
-  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  const enc = new TextEncoder();
   const app = document.getElementById("app");
   const desktop = window.matchMedia("(min-width: 1024px)");
   const noteLabels = {
@@ -92,28 +87,6 @@
     if (event.target.matches("#main details") && event.target.querySelector(".math")) scheduleMathLayout();
   }, true);
 
-  async function loadBlob() {
-    const r = await fetch("data/site.json", { cache: "no-store" });
-    if (!r.ok) throw new Error("data unavailable");
-    return r.json();
-  }
-
-  async function derive(pw, blob) {
-    const base = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
-    return crypto.subtle.deriveKey(
-      { name: "PBKDF2", hash: "SHA-256", salt: b64(blob.salt), iterations: blob.iter },
-      base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
-  }
-
-  async function open(key, blob) {
-    const pt = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: b64(blob.iv), additionalData: enc.encode(blob.aad) }, key, b64(blob.ct));
-    if (blob.enc === "gzip") {
-      return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
-    }
-    return JSON.parse(new TextDecoder().decode(pt));
-  }
-
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -131,10 +104,7 @@
     }
     const lock = element("button", "page-lock", "잠그기");
     lock.type = "button";
-    lock.addEventListener("click", () => {
-      try { sessionStorage.removeItem(KEY); } catch (_) {}
-      location.reload();
-    });
+    lock.addEventListener("click", window.topicNotes.lock);
     actions.append(lock);
     header.append(actions);
 
@@ -151,6 +121,13 @@
       const direction = link.querySelector("small");
       link.replaceChildren(...(direction ? [direction, label] : [label]));
     }
+    const proposalList = element("ul");
+    const proposalEntry = element("li");
+    const proposalLink = element("a", "", "연구 제안서 · 논의 후보");
+    proposalLink.href = "proposal/";
+    proposalEntry.append(proposalLink);
+    proposalList.append(proposalEntry);
+    nav.prepend(proposalList);
     const disclosure = element("details", "mobile-notes");
     disclosure.open = desktop.matches;
     nav.before(disclosure);
@@ -349,7 +326,7 @@
     const link = event.target.closest(".side a");
     if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (!desktop.matches) link.closest(".mobile-notes").open = false;
-    if (link.hash === location.hash) route(true);
+    if (link.hash && link.hash === location.hash) route(true);
   });
 
   window.addEventListener("message", (event) => {
@@ -387,55 +364,5 @@
     window.addEventListener("hashchange", () => route(true));
   }
 
-  async function start() {
-    const form = document.getElementById("unlock");
-    const input = document.getElementById("pw");
-    const err = document.getElementById("err");
-    const btn = form.querySelector("button");
-    const pending = loadBlob().catch(() => null);
-    let manuallyUnlocking = false;
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      manuallyUnlocking = true;
-      err.textContent = "";
-      input.removeAttribute("aria-invalid");
-      btn.disabled = true;
-      btn.textContent = "노트 여는 중…";
-      try {
-        const blob = await pending || await loadBlob();
-        const key = await derive(input.value, blob);
-        showSite(await open(key, blob), true);
-        try {
-          const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
-          sessionStorage.setItem(KEY, btoa(String.fromCharCode(...raw)));
-        } catch (_) {}
-      } catch (error) {
-        if (error.name === "OperationError") {
-          err.textContent = "비밀번호를 다시 확인하세요.";
-          input.setAttribute("aria-invalid", "true");
-          input.select();
-        } else {
-          err.textContent = "연구 노트를 불러오지 못했습니다. 잠시 후 다시 시도하세요.";
-        }
-        btn.disabled = false;
-        btn.textContent = "노트 열기";
-      }
-    });
-
-    const blob = await pending;
-    if (manuallyUnlocking || !blob) return;
-    try {
-      const raw = sessionStorage.getItem(KEY);
-      if (raw) {
-        const key = await crypto.subtle.importKey("raw", b64(raw), "AES-GCM", true, ["decrypt"]);
-        const cachedSite = await open(key, blob);
-        if (!manuallyUnlocking) showSite(cachedSite);
-      }
-    } catch (_) {
-      try { sessionStorage.removeItem(KEY); } catch (_) {}
-    }
-  }
-
-  start();
+  window.topicNotes.unlock("data/site.json", showSite);
 })();

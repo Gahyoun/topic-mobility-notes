@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>연구 제안서 · 연구 노트</title>
+  <link rel="icon" href="../assets/research-notes-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin>
+  <link rel="stylesheet" href="proposal.css?v=1">
+  <script src="../assets/unlock.js?v=1" defer></script>
+  <script src="proposal.js?v=1" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문 바로가기</a>
+  <header class="site-header">
+    <div class="frame header-row">
+      <a class="brand" href="../">연구 노트</a>
+      <span class="header-title">연구 제안서</span>
+    </div>
+  </header>
+  <main class="lock-main frame" id="main" tabindex="-1">
+    <form id="unlock">
+      <h1>연구 제안서</h1>
+      <p>연구 노트 비밀번호로 제안서를 열 수 있습니다.</p>
+      <label for="pw">비밀번호</label>
+      <input id="pw" type="password" autocomplete="current-password" aria-describedby="err" required>
+      <p class="error" id="err" role="alert"></p>
+      <button class="primary" type="submit">제안서 열기</button>
+      <noscript><p>제안서를 열려면 브라우저에서 JavaScript를 사용 설정하세요.</p></noscript>
+    </form>
+  </main>
+</body>
+</html>
