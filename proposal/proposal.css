@@ -124,6 +124,15 @@
 .note-chapter ul, .note-chapter ol { padding-inline-start: 1.4em; }
 .note-chapter li + li { margin-top: 5px; }
 .note-chapter :last-child { margin-bottom: 0; }
+.note-excerpt { margin-block: 14px; }
+.note-excerpt > ul { list-style: disc; }
+.note-excerpt > ul > li + li { margin-top: 13px; }
+.note-excerpt ul ul { margin-block: 5px 0; list-style: circle; }
+.note-excerpt li > p { margin-bottom: 6px; }
+.note-excerpt li::marker { color: var(--accent); }
+.research-note math { color: var(--ink); }
+.math.block.note-equation { margin-block: 7px 10px; padding-block: 6px; }
+.note-chapter .excerpt-file { margin-top: 14px; font-size: .9rem; }
 .note-callout {
   margin-block: 18px;
   padding: 13px 16px;
@@ -285,7 +294,7 @@
   :root { color-scheme: light; }
   body { color: #1b1f24; background: white; }
   body > .top, body > .skip, .reading-rail, .note-actions,
-  .figure-zoom, #source-viewer { display: none !important; }
+  .figure-zoom, #source-viewer, .excerpt-file { display: none !important; }
   .reading-layout, .research-note { display: block; width: auto; margin: 0; padding: 0; }
   .research-note {
     --ink: #16213a;
@@ -309,6 +318,9 @@
   .note-chapter { padding-block: 8pt; }
   .note-chapter h3 { margin-block: 0 6pt; font-size: 15pt; }
   .note-chapter :is(p, ul, ol):not(:last-child) { margin-bottom: 6pt; }
+  .math.block.note-equation { break-inside: avoid; margin-block: 4pt 5pt; padding-block: 4pt; }
+  .note-excerpt > ul > li > p { break-after: avoid; }
+  .note-excerpt li:has(> p > .note-equation) { break-inside: avoid; }
   .note-callout { margin-block: 9pt; padding: 7pt 10pt; }
   .definition-list > div { padding-block: 5pt; }
   .detail-body { padding: 3pt 4pt 6pt 11pt; }
