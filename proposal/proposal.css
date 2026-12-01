@@ -120,6 +120,7 @@
   line-height: 1.32;
   letter-spacing: -.03em;
 }
+.note-chapter h4 { margin: 18px 0 8px; color: var(--ink); font-size: 1.12rem; }
 .note-chapter :is(p, ul, ol) { margin-top: 0; margin-bottom: 12px; }
 .note-chapter ul, .note-chapter ol { padding-inline-start: 1.4em; }
 .note-chapter li + li { margin-top: 5px; }
@@ -154,6 +155,17 @@
 .definition-list dt { font-weight: 700; }
 .definition-list dd { margin: 0; }
 .muted-note { color: var(--muted); font-size: .94rem; }
+.measurement-scroll { margin-block: 8px 12px; overflow-x: auto; border: 1px solid var(--rule); border-radius: 5px; }
+.measurement-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.measurement-table { width: 100%; border-collapse: collapse; font-size: .94rem; font-variant-numeric: tabular-nums; }
+.measurement-table:has(thead th:nth-child(4)) { min-width: 36rem; }
+.measurement-table caption { padding: 9px 11px; border-bottom: 1px solid var(--rule); color: var(--ink); font-weight: 700; text-align: start; }
+.measurement-table :is(th, td) { padding: 7px 9px; border-bottom: 1px solid var(--rule-soft); text-align: end; }
+.measurement-table th:first-child { text-align: start; }
+.measurement-table thead, .measurement-table tfoot { background: var(--bg-soft); color: var(--ink); }
+.measurement-table thead th { line-height: 1.4; }
+.measurement-table tfoot :is(th, td) { border-bottom: 0; font-weight: 700; }
+.measurement-provenance { color: var(--muted); font-size: .91rem; }
 
 .note-detail { margin-top: 12px; border-block: 1px solid var(--rule); }
 .note-detail + .note-detail { margin-top: 0; border-top: 0; }
@@ -317,6 +329,7 @@
   .note-part > h2 { margin-bottom: 5pt; font-size: 12pt; }
   .note-chapter { padding-block: 8pt; }
   .note-chapter h3 { margin-block: 0 6pt; font-size: 15pt; }
+  .note-chapter h4 { margin-block: 8pt 4pt; font-size: 11pt; }
   .note-chapter :is(p, ul, ol):not(:last-child) { margin-bottom: 6pt; }
   .math.block.note-equation { break-inside: avoid; margin-block: 4pt 5pt; padding-block: 4pt; }
   .note-excerpt > ul > li > p { break-after: avoid; }
@@ -327,6 +340,9 @@
   .note-supplement > .detail-body { padding: 4pt 6pt 6pt 12pt; }
   .note-part > h2, .note-chapter :is(h3, h4, summary) { break-after: avoid; }
   .note-callout, .definition-list > div, figure { break-inside: avoid; }
+  .measurement-scroll { overflow: visible; break-inside: avoid; }
+  .measurement-scroll .measurement-table { min-width: 0; font-size: 9pt; }
+  .measurement-table :is(th, td) { padding: 4pt; }
   .note-detail summary { min-height: 0; padding: 4pt 2pt; }
   .note-detail summary::marker { content: ""; }
   .note-sources { break-inside: avoid; }

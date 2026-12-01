@@ -167,5 +167,5 @@
     setupOutline(main, manuallyUnlocked);
   }
 
-  window.topicNotes.unlock("content.json?v=equations-1", show);
+  window.topicNotes.unlock("content.json?v=review-1", show);
 })();
