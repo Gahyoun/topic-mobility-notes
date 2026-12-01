@@ -1,67 +1,147 @@
+:root {
+  --outline-height: 52px;
+  scroll-padding-top: calc(var(--header-height) + 24px);
+}
 [hidden] { display: none !important; }
+#main.reading-main { outline: none; }
 
-.presentation-shell > main { padding-top: var(--space-l); }
-.meeting-intro h1 { margin-bottom: var(--space-m); font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); }
-.meeting-date { margin: 0 0 8px; color: var(--accent); font-size: .9rem; font-weight: 700; }
-.meeting-date::after {
-  content: "";
-  display: block;
-  width: 60px;
-  height: 4px;
-  margin-block: 12px;
-  border-radius: 2px;
-  background: var(--nei-accent-rule);
+.reading-layout {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 780px);
+  gap: clamp(24px, 5.4vw, 84px);
+  justify-content: start;
+  align-items: start;
+  width: min(var(--page-width), calc(100% - 2 * var(--page-gutter)));
+  margin-inline: auto;
 }
-
-nav.slide-nav a[aria-current="location"] { background: var(--accent-soft); color: var(--accent-strong); }
-nav.slide-nav li a { gap: 8px; align-items: baseline; min-height: 36px; font-size: .9rem; }
-.slide-nav li span { color: var(--accent); font: 600 .72rem/1.6 var(--mono); }
-
-.player { min-width: 0; }
-.slide-toolbar, .notes-toolbar {
+.reading-rail {
+  position: sticky;
+  top: calc(var(--header-height) + 40px);
+  margin-top: 54px;
+}
+.outline-panel summary {
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 700;
+  list-style: none;
+}
+.outline-panel summary::-webkit-details-marker { display: none; }
+.outline-panel nav {
+  display: grid;
+  margin-top: 12px;
+  border-inline-start: 1px solid var(--rule);
+}
+.outline-panel a {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding-bottom: 10px;
+  min-height: 42px;
+  margin-inline-start: -1px;
+  padding: 7px 11px;
+  border-inline-start: 2px solid transparent;
+  color: var(--muted);
+  font-size: .94rem;
+  line-height: 1.35;
+  text-decoration: none;
 }
-.slide-position { flex: 1 1 12rem; margin: 0; color: var(--muted); font-size: .9rem; }
-.slide-position span { margin-inline-end: 8px; color: var(--accent); font: 600 .8rem var(--mono); }
-.slide-frame { position: relative; overflow: clip; border: 1px solid var(--rule); background: var(--bg-soft); }
-.slide-frame > img, .highlight-art img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-.slide-actions { padding: 10px 0 0; }
-.slide-arrows { display: flex; flex-wrap: wrap; gap: 8px; }
-.deck-button {
+.outline-panel a:hover, .outline-panel a[aria-current] { background: var(--bg-soft); color: var(--accent-strong); }
+.outline-panel a[aria-current] { border-inline-start-color: var(--accent); font-weight: 700; }
+.outline-location { display: none; }
+
+.research-note { min-width: 0; padding: clamp(28px, 5vw, 62px) 0 var(--space-2xl); }
+.research-note :is(h2, h3, dt, strong) { color: var(--ink); }
+.meeting-date { margin: 0 0 12px; color: var(--accent); font-size: .9rem; font-weight: 700; }
+.meeting-date time { font-variant-numeric: tabular-nums; }
+.note-heading { padding-bottom: 32px; }
+.note-heading h1 {
+  margin-bottom: 16px;
+  font-size: clamp(2rem, 4vw + .2rem, 3.45rem);
+  line-height: 1.16;
+  letter-spacing: -.044em;
+}
+.note-lead { margin: 0; color: var(--ink-secondary); font-size: clamp(1.055rem, 1.15vw + .45rem, 1.25rem); line-height: 1.62; }
+.note-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.note-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
   min-height: 44px;
-  padding: 5px 12px;
+  padding: 6px 12px;
   border: 1px solid var(--control-border);
   border-radius: 6px;
   background: var(--bg);
   color: var(--ink);
-  font: 600 .9375rem/1.4 var(--sans);
+  font: 650 .9rem/1.4 var(--sans);
+  text-decoration: none;
   cursor: pointer;
 }
-.deck-button:is(:hover, [aria-pressed="true"]) { background: var(--bg-soft); }
-.deck-button:disabled { opacity: .5; cursor: default; }
-.deck-primary { border-color: var(--accent); background: var(--accent); color: var(--bg); }
-.deck-primary:hover { border-color: var(--accent-strong); background: var(--accent-strong); }
-.deck-primary[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-strong); }
-.notes-disclosure { display: flex; margin-block: var(--space-m) var(--space-l); }
+.note-button:hover { background: var(--bg-soft); color: var(--ink); }
+.note-primary { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.note-primary:hover { border-color: var(--accent-strong); background: var(--accent-strong); color: var(--bg); }
 
-.player:fullscreen {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  justify-items: center;
-  padding: 12px clamp(12px, 4vw, 48px);
-  background: var(--bg);
+.note-chapter {
+  padding-block: clamp(22px, 4vw, 38px) clamp(26px, 4vw, 42px);
+  border-top: 1px solid var(--rule);
 }
-.player:fullscreen > * { width: min(100%, 80rem); }
-.player:fullscreen .slide-frame { display: grid; align-items: center; min-height: 0; overflow: auto; }
-.player:fullscreen .slide-frame > img { max-height: 100%; object-fit: contain; }
+.note-chapter h2 { margin: 0 0 16px; font-size: clamp(1.52rem, 2.6vw, 2.05rem); line-height: 1.25; letter-spacing: -.032em; }
+.note-chapter h3 { margin: 26px 0 8px; font-size: clamp(1.12rem, 1.7vw, 1.3rem); line-height: 1.38; letter-spacing: -.02em; }
+.note-chapter h2 + h3 { margin-top: 0; }
+.note-chapter :is(p, ul, ol) { margin-top: 0; margin-bottom: 12px; }
+.note-chapter ul, .note-chapter ol { padding-inline-start: 1.4em; }
+.note-chapter li + li { margin-top: 5px; }
+.note-chapter :last-child { margin-bottom: 0; }
+.note-callout {
+  margin-block: 18px;
+  padding: 13px 16px;
+  border-inline-start: 3px solid var(--accent-border);
+  border-radius: 0 5px 5px 0;
+  background: var(--bg-soft);
+}
+.note-callout > strong { color: var(--accent-strong); }
+.note-callout > p { margin-top: 3px; }
+.definition-list { margin: 12px 0; }
+.definition-list > div {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, .6fr) minmax(0, 1.9fr);
+  gap: 4px 14px;
+  padding-block: 9px;
+  border-top: 1px solid var(--rule-soft);
+}
+.definition-list > div:last-child { border-bottom: 1px solid var(--rule-soft); }
+.definition-list dt { font-weight: 700; }
+.definition-list dd { margin: 0; }
+.muted-note { color: var(--muted); font-size: .94rem; }
 
-#interactive-slide figure { margin: 0; }
-#interactive-slide button[data-series], #interactive-slide button[data-view], #interactive-slide button[data-step], #play {
+.evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 11px; }
+.evidence-grid > div { padding: 14px clamp(12px, 2vw, 17px); border: 1px solid var(--rule); border-radius: 5px; }
+.evidence-grid h3 { margin: 0 0 5px; color: var(--muted); font-size: .92rem; letter-spacing: 0; }
+.evidence-grid .evidence-count { display: block; margin-bottom: 5px; color: var(--accent-strong); font-size: clamp(1.5rem, 3.5vw, 2.2rem); letter-spacing: -.025em; line-height: 1.35; }
+.evidence-grid p, .evidence-grid ul { font-size: .94rem; }
+.citation-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; margin-bottom: 10px; }
+.citation-flow span:nth-child(odd) { padding: 4px 9px; border: 1px solid var(--rule); border-radius: 5px; background: var(--bg-soft); color: var(--ink); font-size: .95rem; }
+.citation-flow b { margin-inline-end: 4px; color: var(--accent); font: 700 .95rem var(--mono); }
+.formula-block { margin-block: 14px; padding: 9px 13px; border-inline-start: 2px solid var(--accent-border); background: var(--bg-soft); color: var(--accent-strong); font-weight: 650; }
+.note-chapter .career-line { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-block: 14px; padding: 0; list-style: none; }
+.career-line li { display: grid; place-items: center; margin: 0; padding: 6px; border-top: 2px solid var(--rule); background: var(--bg-soft); text-align: center; font-size: .9rem; }
+.career-line li:nth-child(3) { border-color: var(--accent); color: var(--accent-strong); font-weight: 700; }
+
+.note-detail { margin-top: 12px; border-block: 1px solid var(--rule); }
+.note-detail + .note-detail { margin-top: 0; border-top: 0; }
+.note-detail summary {
+  min-height: 46px;
+  padding: 9px 7px;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.note-detail summary::marker { color: var(--accent); }
+.note-detail summary:hover { background: var(--bg-soft); }
+.detail-body { padding: 4px 8px 12px 20px; }
+.detail-body .definition-list { margin: 0; }
+.note-sources li { overflow-wrap: anywhere; }
+
+.research-note button[data-series], .research-note button[data-view], .research-note button[data-step], #play {
   min-height: 38px;
   padding: 4px 10px;
   border: 1px solid var(--control-border);
@@ -72,17 +152,17 @@ nav.slide-nav li a { gap: 8px; align-items: baseline; min-height: 36px; font-siz
   cursor: pointer;
   transition: background-color .18s, color .18s;
 }
-#interactive-slide button:is([data-series], [data-view], [data-step], #play):hover { background: var(--bg-soft); }
-#interactive-slide button:is([data-series], [data-view], [data-step])[aria-pressed="true"] {
+.research-note button:is([data-series], [data-view], [data-step], #play):hover { background: var(--bg-soft); }
+.research-note button:is([data-series], [data-view], [data-step])[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
-.trajectory, .composition { padding: clamp(12px, 2.6vw, 24px); }
-.plot-header, .composition-head, .plot-controls, .plot-scenarios, .highlight-controls, .view-toggle,
+.trajectory, .composition { margin: 20px 0; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg-soft); padding: clamp(12px, 2.6vw, 24px); }
+.plot-header, .composition-head, .plot-controls, .plot-scenarios, .view-toggle,
 .plot-legend, .composition-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
 .plot-header, .composition-head { justify-content: space-between; }
-.plot-header h2, .composition h3 { margin: 0; color: var(--ink); font-size: clamp(1.12rem, 2.5vw, 1.4rem); }
+.plot-header h3, .composition h3 { margin: 0; color: var(--ink); font-size: clamp(1.12rem, 2.5vw, 1.4rem); }
 .plot-header > span, .plot-axis, .plot-controls label { color: var(--muted); font-size: .8rem; }
 
 .trajectory {
@@ -110,7 +190,7 @@ nav.slide-nav li a { gap: 8px; align-items: baseline; min-height: 36px; font-siz
 .plot-controls label, .plot-controls output { white-space: nowrap; }
 .plot-controls input { min-width: 0; flex: 1; min-height: 36px; margin: 0; accent-color: var(--accent); }
 .plot-controls output { color: var(--muted); font: .75rem var(--mono); }
-.trajectory figcaption, .composition figcaption, .highlight-caption { margin: 10px 0 0; color: var(--ink-secondary); font-size: .925rem; }
+.trajectory figcaption, .composition figcaption { margin: 10px 0 0; color: var(--ink-secondary); font-size: .925rem; }
 
 .composition-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: 12px; }
 .composition-grid > div { padding: 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); }
@@ -124,83 +204,100 @@ nav.slide-nav li a { gap: 8px; align-items: baseline; min-height: 36px; font-siz
 .paper-bars:not([hidden]) { animation: change-view .2s ease-out; }
 @keyframes change-view { from { opacity: .5; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
-.highlight-art { position: relative; background: white; }
-.highlight-window {
-  position: absolute;
-  pointer-events: none;
-  border: 2px solid #2f6feb;
-  border-radius: 4px;
-  box-shadow: 0 0 0 100vmax #16213a45;
-  transition: top .3s, left .3s, width .3s, height .3s;
+@media (max-width: 56.25rem) {
+  :root { scroll-padding-top: calc(var(--header-height) + var(--outline-height) + 16px); }
+  .reading-layout { display: block; }
+  .reading-rail {
+    z-index: 10;
+    top: var(--header-height);
+    margin: 0 calc(-1 * var(--page-gutter));
+    padding: 0 var(--page-gutter);
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+  }
+  .outline-panel { position: relative; }
+  .outline-panel summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--outline-height);
+    cursor: pointer;
+  }
+  .outline-panel summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-inline-start: auto;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .outline-panel[open] summary::after { transform: translateY(2px) rotate(225deg); }
+  .outline-location { display: inline; color: var(--accent); font-weight: 650; }
+  .outline-panel nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: min(60vh, 24rem);
+    overflow: auto;
+    margin: 0;
+    border: 1px solid var(--rule);
+    border-radius: 0 0 6px 6px;
+    background: var(--bg);
+    box-shadow: 0 8px 18px #16213a16;
+  }
+  .outline-panel a { min-height: 44px; }
+  .outline-panel :is(summary, a) { -webkit-tap-highlight-color: transparent; }
 }
-.highlight-body { padding: 12px clamp(10px, 2.4vw, 20px); }
-.highlight-art { overflow: hidden; }
 
-.notes { padding-top: var(--space-m); border-top: 1px solid var(--rule); }
-.notes-toolbar { margin-bottom: 10px; }
-.notes-toolbar h2 { margin: 0; color: var(--ink); font-size: 1.65rem; }
-#note-sheets { display: grid; gap: var(--space-m); }
-.note-sheet {
-  width: min(100%, 210mm);
-  margin-inline: auto;
-  padding: clamp(14px, 4vw, 15mm);
-  border: 1px solid var(--rule);
-  background: var(--bg);
-}
-.note-page-header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
-.note-page-header p { margin: 0; color: var(--accent); font: 650 .8rem/1.45 var(--mono); }
-.note-page-header span { color: var(--muted); font: .75rem/1.45 var(--mono); white-space: nowrap; }
-.note-sheet h3 { margin: 12px 0 0; color: var(--ink); font-size: clamp(1.12rem, 2.8vw, 1.48rem); line-height: 1.35; }
-.note-entry { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--rule); }
-.note-entry h4 { margin: 0 0 9px; color: var(--ink); font-size: 1.05rem; line-height: 1.45; }
-.note-time { margin-inline-start: .5em; color: var(--muted); font: .75rem var(--mono); white-space: nowrap; }
-.note-entry-body { display: grid; grid-template-columns: minmax(0, 33%) minmax(0, 1fr); align-items: start; gap: 14px; }
-.note-entry img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
-.note-entry p, .notes-appendix p, .notes-appendix li { margin: 0 0 .7em; font-size: .91rem; }
-.notes-appendix h4 { margin: .8em 0 .2em; color: var(--ink); }
-.notes-appendix ul { padding-inline-start: 1.25em; }
-.notes-appendix a { overflow-wrap: anywhere; }
-
-@media (min-width: 48rem) {
-  .note-sheet { aspect-ratio: 210 / 297; }
-}
-
-@media (max-width: 47.99rem) {
-  .presentation-shell > main { padding-top: 20px; }
+@media (max-width: 34rem) {
   .top .meta { display: none; }
-  .note-entry-body { grid-template-columns: minmax(0, 1fr); }
-  .note-entry img { max-width: 16rem; }
+  .note-heading { padding-bottom: 22px; }
+  .definition-list > div { grid-template-columns: minmax(0, 1fr); }
+  .evidence-grid { grid-template-columns: minmax(0, 1fr); }
+  .note-chapter .career-line { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #interactive-slide button, .highlight-window { transition: none; }
+  .research-note button { transition: none !important; }
   .paper-bars:not([hidden]) { animation: none; }
 }
 
-@page { size: A4 portrait; margin: 17mm 15mm; }
+@page { size: A4 portrait; margin: 14mm 16mm; }
 @media print {
   :root { color-scheme: light; }
-  body { background: white; color: #1b1f24; }
-  body > .top, body > .skip, #slide-nav, .meeting-intro, .player, .notes-disclosure, .notes-toolbar { display: none !important; }
-  .presentation-shell, .presentation-shell > main, .notes, #note-sheets {
-    display: block;
-    width: auto;
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .notes {
+  body { color: #1b1f24; background: white; }
+  body > .top, body > .skip, .reading-rail, .note-actions,
+  .view-toggle, .plot-scenarios, .plot-controls, .plot-header > span { display: none !important; }
+  .reading-layout, .research-note { display: block; width: auto; margin: 0; padding: 0; }
+  .research-note {
     --ink: #16213a;
+    --ink-secondary: #3a4459;
     --muted: #5c667b;
     --rule: #dce3ef;
+    --rule-soft: #e8edf5;
     --accent: #2458c7;
+    --accent-strong: #1d4294;
+    --accent-border: #a8c9ff;
     --bg: white;
+    --bg-soft: #f4f7fc;
+    font-size: 10.75pt;
+    line-height: 1.6;
   }
-  .note-sheet { width: auto; aspect-ratio: auto; padding: 0; margin: 0; border: 0; break-after: page; }
-  .note-sheet:last-child { break-after: auto; }
-  .note-entry { break-inside: avoid; }
-  .note-entry-body { grid-template-columns: minmax(0, 33%) minmax(0, 1fr); }
-  .note-sheet h3 { font-size: 16pt; }
-  .note-entry p, .notes-appendix p, .notes-appendix li { font-size: 10.5pt; line-height: 1.6; }
+  .note-heading { padding-bottom: 10pt; }
+  .note-heading h1 { font-size: 25pt; }
+  .note-lead { font-size: 11.5pt; }
+  .note-chapter { padding-block: 8pt; }
+  .note-chapter h2 { margin-bottom: 9pt; font-size: 16pt; }
+  .note-chapter h3 { margin-block: 7pt 5pt; font-size: 12pt; }
+  .note-chapter :is(p, ul, ol):not(:last-child) { margin-bottom: 6pt; }
+  .note-callout { margin-block: 9pt; padding: 7pt 10pt; }
+  .definition-list > div { padding-block: 5pt; }
+  .detail-body { padding: 3pt 4pt 6pt 11pt; }
+  .note-chapter :is(h2, h3, summary) { break-after: avoid; }
+  .note-callout, .evidence-grid, .definition-list > div, .career-line, figure { break-inside: avoid; }
+  .note-detail summary { min-height: 0; padding: 4pt 2pt; }
+  .note-detail summary::marker { content: ""; }
+  .note-sources { break-inside: avoid; }
+  .note-sources li + li { margin-top: 2pt; }
+  .plot-wrap { height: 105pt; }
 }

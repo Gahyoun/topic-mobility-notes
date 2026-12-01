@@ -122,16 +122,11 @@
       link.replaceChildren(...(direction ? [direction, label] : [label]));
     }
     const discussionList = element("ul");
-    for (const [label, href] of [
-      ["인터랙티브 프레젠테이션", "proposal/"],
-      ["연구노트 · PDF", "proposal/#notes"],
-    ]) {
-      const item = element("li");
-      const link = element("a", "", label);
-      link.href = href;
-      item.append(link);
-      discussionList.append(item);
-    }
+    const discussionEntry = element("li");
+    const discussionLink = element("a", "", "연구논의 노트 · A4 PDF");
+    discussionLink.href = "proposal/";
+    discussionEntry.append(discussionLink);
+    discussionList.append(discussionEntry);
     nav.append(element("h2", "", "26.12.05. 연구논의"), discussionList);
     const disclosure = element("details", "mobile-notes");
     disclosure.open = desktop.matches;

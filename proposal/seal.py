@@ -1,4 +1,4 @@
-"""Encrypt an editable presentation bundle for the public Pages repository.
+"""Encrypt an editable research note for the public Pages repository.
 
 Requires cryptography. Keep the editable bundle outside the public checkout.
 """
@@ -57,8 +57,8 @@ def main():
     aes.decrypt(base64.b64decode(reference["iv"]), base64.b64decode(reference["ct"]), reference["aad"].encode())
 
     source = json.loads(args.source.read_text(encoding="utf-8"))
-    if not source.get("slides") or "figures" not in source or "appendix" not in source:
-        parser.error("The source must contain slides, figures, and appendix.")
+    if not isinstance(source.get("html"), str) or not source["html"].strip():
+        parser.error("The source must contain a non-empty html field.")
     if args.pdf:
         pdf = args.pdf.read_bytes()
         if not pdf.startswith(b"%PDF-"):
@@ -66,7 +66,7 @@ def main():
         source["pdf"] = encode(pdf)
     plaintext = gzip.compress(json.dumps(source, ensure_ascii=False, separators=(",", ":")).encode())
     nonce = secrets.token_bytes(12)
-    aad = "topic-mobility-notes:discussion:v2"
+    aad = "topic-mobility-notes:discussion:v3"
     ciphertext = aes.encrypt(nonce, plaintext, aad.encode())
     envelope = {"salt": reference["salt"], "iter": reference["iter"], "iv": encode(nonce),
                 "aad": aad, "enc": "gzip", "ct": encode(ciphertext)}
